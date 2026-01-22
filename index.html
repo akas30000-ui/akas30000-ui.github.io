@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تأملات في الأربعين: رحلة الشعور</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Earth & Clay -->
+    <!-- 
+         Palette:
+         - Background: #FDFbf7 (Soft Cream/Paper)
+         - Primary Text: #4A403A (Dark Coffee)
+         - Accent 1 (Charts/Buttons): #D97757 (Terracotta)
+         - Accent 2 (Secondary): #8C7B70 (Warm Grey)
+         - Highlight: #E6B89C (Pale Clay)
+    -->
+
+    <!-- Application Structure Plan: 
+         The app is designed as a "Digital Soul Journal" divided into four thematic sections based on the source text's progression:
+         1. "The Shift" (Idrak): Visualizing the change in focus at age 30.
+         2. "The Anchor" (Aman): Analyzing the qualities of the person who stays.
+         3. "The Confrontation" (Muwajaha): An interactive exploration of memory triggers (rain, scent, photos).
+         4. "The Plea" (Raja): The final wish and emotional conclusion.
+         
+         Why this structure? The text moves chronologically from a realization about age, to appreciating a specific person, to struggling with memories, to a final wish. 
+         Breaking it down allows the user to dwell on each emotional stage separately rather than being overwhelmed by a wall of text.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Doughnut Chart (The Shift): Compares "Focus on World/Others" vs "Focus on Self" before and after 30. Goal: Inform/Compare.
+         2. Radar Chart (The Anchor): Visualizes the "Safety Profile" of the beloved vs. transient relationships (Understanding, Presence, Safety). Goal: Compare/Relationships.
+         3. Dynamic Bar Chart (The Confrontation): Reacts to user clicks on triggers (Photo, Message, Rain). Shows the spike in "Nostalgia Intensity" for each trigger. Goal: Change/Interact.
+         4. Interactive Cards: For the text segments, allowing users to "reveal" the deeper thoughts (elaborated text) to encourage active reading.
+         
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <style>
+        body {
+            font-family: 'Amiri', serif;
+            background-color: #FDFbf7;
+            color: #4A403A;
+        }
+        h1, h2, h3, button, .nav-item {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        /* Chart Container Styling as per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Base height */
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .active-nav {
+            border-bottom: 3px solid #D97757;
+            color: #D97757;
+            font-weight: bold;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .memory-btn.active {
+            background-color: #D97757;
+            color: white;
+            border-color: #D97757;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#FDFbf7]/95 backdrop-blur shadow-sm border-b border-[#E6B89C]">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <span class="text-xl font-bold text-[#D97757]">نبض الأربعين</span>
+                <div class="flex space-x-4 space-x-reverse text-sm md:text-base">
+                    <button onclick="navigateTo('section-shift')" class="nav-item px-3 py-2 transition-colors hover:text-[#D97757] active-nav" id="nav-shift">الإدراك</button>
+                    <button onclick="navigateTo('section-anchor')" class="nav-item px-3 py-2 transition-colors hover:text-[#D97757]" id="nav-anchor">الأمان</button>
+                    <button onclick="navigateTo('section-memory')" class="nav-item px-3 py-2 transition-colors hover:text-[#D97757]" id="nav-memory">المواجهة</button>
+                    <button onclick="navigateTo('section-plea')" class="nav-item px-3 py-2 transition-colors hover:text-[#D97757]" id="nav-plea">الرجاء</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- SECTION 1: THE SHIFT (Idrak) -->
+        <section id="section-shift" class="fade-in block">
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 text-[#4A403A]">عتبة الأربعين: فهم الذات</h1>
+                <p class="text-lg leading-relaxed max-w-2xl mx-auto text-[#8C7B70]">
+                    مرحلة انتقالية نعيد فيها ترتيب أولوياتنا. هنا نستكشف كيف يتغير تركيزنا من محاولة فهم ضجيج العالم إلى الإنصات لصوت النفس الداخلي.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center bg-white p-6 rounded-2xl shadow-sm border border-[#E6B89C]/30">
+                <!-- Text Content -->
+                <div class="space-y-4">
+                    <p class="text-lg leading-8">
+                        يقولون إن الواحد إذا "طق الأربعين"، تتغير نظرته للدنيا. بس الحقيقة اللي شفتها، إن الأهم من "فهم الدنيا" هو إنك <span class="text-[#D97757] font-bold">"تفهم نفسك"</span>.
+                    </p>
+                    <p class="text-lg leading-8">
+                        قررت أجزم وأبطل محاولات فهم خلق الله، وأركز بالحيل في إني أفهم هالقلب ووش يبي. سألت روحي: وش اللي ودي يفرق صدق؟ وشلون أداري روحي من إنها تذبل قبل وقتها؟
+                    </p>
+                    <div class="bg-[#FDFbf7] p-4 rounded-lg border-r-4 border-[#D97757] italic text-[#6B5B55]">
+                        "كبرنا بالحيل.. بس الأمان اللي ندوره بوسط صدورنا، للحين فينا عيلٍ صغير، يحب اللي يطبطب عليه."
+                    </div>
+                </div>
+
+                <!-- Visualization: Doughnut Chart -->
+                <div class="flex flex-col items-center justify-center">
+                    <h3 class="text-center font-bold mb-2 text-sm text-[#8C7B70]">تحول التركيز النفسي</h3>
+                    <div class="chart-container">
+                        <canvas id="chartShift"></canvas>
+                    </div>
+                    <p class="text-xs text-center mt-2 text-[#8C7B70]">مقارنة توزيع الطاقة الذهنية قبل وبعد الأربعين</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: THE ANCHOR (Aman) -->
+        <section id="section-anchor" class="hidden fade-in">
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 text-[#4A403A]">ملاذ الروح</h1>
+                <p class="text-lg leading-relaxed max-w-2xl mx-auto text-[#8C7B70]">
+                    في زحمة الحياة وقسوة الزمن، هناك أشخاص ليسوا مجرد عابرين، بل هم أعمدة الثبات. هنا نحلل ما يجعلهم مختلفين عن غيرهم.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <!-- Visualization: Radar Chart -->
+                <div class="order-2 md:order-1 bg-white p-6 rounded-2xl shadow-sm border border-[#E6B89C]/30">
+                    <h3 class="text-center font-bold mb-2 text-sm text-[#8C7B70]">لماذا أنت مختلف؟</h3>
+                    <div class="chart-container">
+                        <canvas id="chartAnchor"></canvas>
+                    </div>
+                    <p class="text-xs text-center mt-2 text-[#8C7B70]">تحليل سمات "الشخص الغالي" مقارنة بالعلاقات العابرة</p>
+                </div>
+
+                <!-- Text Content -->
+                <div class="order-1 md:order-2 space-y-4">
+                    <h2 class="text-2xl font-bold text-[#D97757]">أنت بالذات..</h2>
+                    <p class="text-lg leading-8">
+                        يقولون الزمن يروع وقلوب الناس تقسى، بس أنا أقول الزمن للحين بوه خير طالما "الوجوه السمحة" موجودة.
+                    </p>
+                    <p class="text-lg leading-8">
+                        وجودك ماهو بس سد فراغ، وجودك هو <span class="font-bold">"عمدان البيت"</span> اللي شايلة السقف. أنت اللي تفهم وش ورا العين من حزن مخبى، وتعرفني وتعرف وش يرضين بدون حكي.
+                    </p>
+                    <p class="text-lg leading-8">
+                        "اللي يروعن صدق ماهو خسران مال.. اللي يروعن ويهز أركاني هو فقدك."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: THE CONFRONTATION (Muwajaha) -->
+        <section id="section-memory" class="hidden fade-in">
+            <div class="mb-8 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold mb-4 text-[#4A403A]">مواجهة الذكرى</h1>
+                <p class="text-lg leading-relaxed max-w-2xl mx-auto text-[#8C7B70]">
+                    المطر والذكريات وجهان لعملة الحنين. بدلاً من الهروب، اخترنا المواجهة. اضغط على المثيرات بالأسفل لاسترجاع تفاصيل الشعور.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-[#E6B89C]/30 mb-8">
+                <!-- Interactive Controls -->
+                <div class="flex flex-wrap justify-center gap-3 mb-6">
+                    <button onclick="triggerMemory('photo')" class="memory-btn px-6 py-2 rounded-full border border-[#D97757] text-[#D97757] hover:bg-[#D97757] hover:text-white transition-all">الصورة القديمة</button>
+                    <button onclick="triggerMemory('message')" class="memory-btn px-6 py-2 rounded-full border border-[#D97757] text-[#D97757] hover:bg-[#D97757] hover:text-white transition-all">الرسالة الغبراء</button>
+                    <button onclick="triggerMemory('scent')" class="memory-btn px-6 py-2 rounded-full border border-[#D97757] text-[#D97757] hover:bg-[#D97757] hover:text-white transition-all">ريحة العطر</button>
+                    <button onclick="triggerMemory('street')" class="memory-btn px-6 py-2 rounded-full border border-[#D97757] text-[#D97757] hover:bg-[#D97757] hover:text-white transition-all">الشارع</button>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Dynamic Text Update -->
+                    <div class="bg-[#FDFbf7] p-6 rounded-lg min-h-[200px] flex flex-col justify-center">
+                        <h3 id="memory-title" class="text-xl font-bold mb-3 text-[#D97757]">اختر ذكرى...</h3>
+                        <p id="memory-text" class="text-lg leading-8 text-[#4A403A]">
+                            "استوعبت إن أحسن طريقة للتجاوز هي المواجهة، مو الهروب اللي يخلي الجرح مفتوح.."
+                            <br><br>
+                            اضغط على الأزرار أعلاه لتسترجع تفاصيل المواجهة.
+                        </p>
+                    </div>
+
+                    <!-- Visualization: Bar Chart -->
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="chart-container">
+                            <canvas id="chartMemory"></canvas>
+                        </div>
+                        <p class="text-xs text-center mt-2 text-[#8C7B70]">مؤشر الحنين وتأثير المثيرات الحسية</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: THE PLEA (Raja) -->
+        <section id="section-plea" class="hidden fade-in">
+            <div class="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8">
+                
+                <div class="max-w-2xl bg-white p-8 rounded-3xl shadow-lg border-t-4 border-[#D97757]">
+                    <h2 class="text-3xl font-bold mb-6 text-[#4A403A]">دعاء الغائب الحاضر</h2>
+                    <p class="text-xl leading-9 text-[#6B5B55] mb-6">
+                        "يا الله.. عساك اليوم بخير وسهالة، وعسى دربك سمح، حتى وأنت بعيدٍ عني. ربي يعلم إني ما أتمنى لك إلا كل زين، لأننا تعاهدنا إن طق المطر نذكر بعضنا بالخير."
+                    </p>
+                    <hr class="border-[#E6B89C] w-1/2 mx-auto mb-6">
+                    <p class="text-lg font-bold text-[#D97757]">
+                        "كبرت بالحيل وغديت حكيم، بس هالتمسك اللي بصدري تجاهك للحين حي وعيّا يموت."
+                    </p>
+                </div>
+
+                <div class="text-center max-w-lg">
+                    <h3 class="text-2xl font-bold text-[#4A403A] mb-2">الطلب الأخير</h3>
+                    <p class="text-3xl font-serif italic text-[#D97757] mt-4">
+                        "أولاااااهـ ... تكفى لا تغيب."
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-[#E6B89C] py-6 mt-8">
+        <div class="text-center text-[#8C7B70] text-sm">
+            <p>هالكلمات خرجت من صمت علي الصقعبي، وحملت معها نبضه وإحساسه، لتصل لقلبك كما كُتبت أول مرة</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        let currentSection = 'section-shift';
+        
+        // --- Data for Memories ---
+        const memories = {
+            'photo': {
+                title: 'الصورة القديمة',
+                text: 'أمس لقيتك بصورةٍ قديمة ردتها لي الذكريات بوهجها. قررت ما أغض النظر عنها، جلست أتمعن بملامحك بالحيل وأسأل الصورة: ليه؟',
+                intensity: 85
+            },
+            'message': {
+                title: 'الرسالة الغبراء',
+                text: 'لقيتك برسالةٍ مر عليها دهر. ما سكرتها بضيق، بل قريت حكينا كلمة كلمة، وشفت وش كثر كنا شارين بعض وكيف كانت الوعود تملأ السطور.',
+                intensity: 95
+            },
+            'scent': {
+                title: 'ريحة العطر',
+                text: 'لقيتك بريحة عطرٍ هبت عليّ بوسط الزحام. ما نحشت، بل استنشقته لين امتلت ريتي ذكرياتٍ توجع وتبكي.',
+                intensity: 90
+            },
+            'street': {
+                title: 'الشارع',
+                text: 'ما غيرت طريقي عن الشارع اللي جمعنا. رحت له، وقفت بوسطه واسترجعت كل لحظة ضاعت منا. المواجهة هي الحل.',
+                intensity: 75
+            }
+        };
+
+        // --- Navigation Logic ---
+        function navigateTo(sectionId) {
+            // Hide all sections
+            const sections = ['section-shift', 'section-anchor', 'section-memory', 'section-plea'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(id).classList.remove('block');
+            });
+
+            // Remove active class from nav buttons
+            const navIds = ['nav-shift', 'nav-anchor', 'nav-memory', 'nav-plea'];
+            navIds.forEach(id => {
+                document.getElementById(id).classList.remove('active-nav');
+            });
+
+            // Show selected section
+            const selected = document.getElementById(sectionId);
+            selected.classList.remove('hidden');
+            selected.classList.add('block');
+            selected.classList.add('fade-in');
+
+            // Set active nav
+            const activeNavId = 'nav-' + sectionId.split('-')[1];
+            document.getElementById(activeNavId).classList.add('active-nav');
+            
+            currentSection = sectionId;
+
+            // Trigger chart resize/update if needed
+            if(sectionId === 'section-shift') initShiftChart();
+            if(sectionId === 'section-anchor') initAnchorChart();
+            if(sectionId === 'section-memory') initMemoryChart();
+        }
+
+        // --- Chart Initialization ---
+        let shiftChart, anchorChart, memoryChart;
+
+        function initShiftChart() {
+            const ctx = document.getElementById('chartShift').getContext('2d');
+            if (shiftChart) shiftChart.destroy();
+
+            shiftChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['فهم الآخرين والظروف', 'فهم الذات والسلام الداخلي'],
+                    datasets: [{
+                        data: [20, 80],
+                        backgroundColor: ['#E6B89C', '#D97757'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } },
+                        tooltip: { callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.raw}%` } }
+                    }
+                }
+            });
+        }
+
+        function initAnchorChart() {
+            const ctx = document.getElementById('chartAnchor').getContext('2d');
+            if (anchorChart) anchorChart.destroy();
+
+            anchorChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['الأمان', 'الفهم العميق', 'الوجود الدائم', 'طمأنينة الصوت', 'المعرفة الحقيقية'],
+                    datasets: [{
+                        label: 'أنت (الغالي)',
+                        data: [100, 95, 90, 100, 95],
+                        backgroundColor: 'rgba(217, 119, 87, 0.4)', // Accent Color
+                        borderColor: '#D97757',
+                        pointBackgroundColor: '#D97757',
+                        borderWidth: 2
+                    }, {
+                        label: 'علاقات عابرة',
+                        data: [40, 30, 20, 50, 25],
+                        backgroundColor: 'rgba(140, 123, 112, 0.2)', // Greyish
+                        borderColor: '#8C7B70',
+                        pointBackgroundColor: '#8C7B70',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#E6B89C' },
+                            grid: { color: '#E6B89C' },
+                            pointLabels: { font: { family: 'Cairo', size: 12 }, color: '#4A403A' },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Cairo' } } }
+                    }
+                }
+            });
+        }
+
+        function initMemoryChart() {
+            const ctx = document.getElementById('chartMemory').getContext('2d');
+            if (memoryChart) memoryChart.destroy();
+
+            memoryChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['المواجهة', 'الهروب'],
+                    datasets: [{
+                        label: 'أثر التفاعل النفسي',
+                        data: [85, 30],
+                        backgroundColor: ['#D97757', '#8C7B70'],
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { display: false } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Cairo' } } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // --- Interaction Logic ---
+        function triggerMemory(type) {
+            const data = memories[type];
+            
+            // Update Text
+            const titleEl = document.getElementById('memory-title');
+            const textEl = document.getElementById('memory-text');
+            
+            titleEl.textContent = data.title;
+            textEl.innerHTML = data.text;
+            
+            // Animate Text
+            textEl.classList.remove('fade-in');
+            void textEl.offsetWidth; // trigger reflow
+            textEl.classList.add('fade-in');
+
+            // Update Buttons
+            document.querySelectorAll('.memory-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update Chart
+            if (memoryChart) {
+                memoryChart.data.datasets[0].data = [data.intensity, 100 - data.intensity];
+                memoryChart.data.labels = ['شدة الحنين', 'القدرة على التجاهل'];
+                memoryChart.update();
+            }
+        }
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initShiftChart(); // Load first chart
+            
+            // Pre-load others just to be ready or lazy load on nav click (implemented in nav function)
+        });
+
+    </script>
+</body>
+</html>
